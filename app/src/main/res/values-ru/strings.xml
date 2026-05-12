@@ -1,0 +1,49 @@
+<resources>
+    <string name="app_name">Kelvin</string>
+
+    <!-- Загрузка -->
+    <string name="fetching_weather">Получение погоды…</string>
+
+    <!-- Ошибки -->
+    <string name="error_location_permission">Доступ к местоположению запрещён.\nРазрешите его в настройках системы.</string>
+    <string name="error_location_unavailable">Местоположение недоступно.\nУбедитесь, что GPS включён.</string>
+    <string name="error_no_internet">Нет подключения к интернету.\nПроверьте сеть и повторите попытку.</string>
+    <string name="error_unknown">Что-то пошло не так.\nПожалуйста, повторите попытку.</string>
+    <string name="try_again">Попробовать снова</string>
+
+    <!-- Экран погоды -->
+    <string name="current_location">Текущее местоположение</string>
+    <string name="feels_like">По ощущению %1$d°</string>
+    <string name="wind_value">%1$d м/с</string>
+    <string name="wind">Ветер</string>
+    <string name="humidity">Влажность</string>
+    <string name="humidity_value">%1$d%%</string>
+    <string name="forecast_header">ПРОГНОЗ НА 7 ДНЕЙ</string>
+
+    <!-- Экран разрешений -->
+    <string name="permission_tagline">Ваш персональный помощник по погоде</string>
+    <string name="permission_description">Для отображения погоды Kelvin нужен доступ к GPS.</string>
+    <string name="allow_location">Разрешить доступ к геолокации</string>
+
+    <!-- Поиск города -->
+    <string name="search_city_title">Поиск города</string>
+    <string name="search_hint">Название города…</string>
+    <string name="no_cities_found">Города не найдены\nдля \"%1$s\"</string>
+    <string name="search_failed">Ошибка поиска.\nПроверьте подключение.</string>
+
+    <!-- Настройки -->
+    <string name="settings">Настройки</string>
+    <string name="language_section">Язык</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+
+    <!-- Погодные условия -->
+    <string name="condition_clear">Ясно</string>
+    <string name="condition_partly_cloudy">Переменная облачность</string>
+    <string name="condition_cloudy">Пасмурно</string>
+    <string name="condition_fog">Туман</string>
+    <string name="condition_drizzle">Морось</string>
+    <string name="condition_rain">Дождь</string>
+    <string name="condition_snow">Снег</string>
+    <string name="condition_thunderstorm">Гроза</string>
+</resources>

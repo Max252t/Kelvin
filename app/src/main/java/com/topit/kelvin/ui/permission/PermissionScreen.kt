@@ -19,10 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.topit.kelvin.R
 
 @Composable
 fun PermissionScreen(onPermissionGranted: () -> Unit) {
@@ -52,21 +54,21 @@ fun PermissionScreen(onPermissionGranted: () -> Unit) {
             Text(text = "🌍", fontSize = 80.sp)
 
             Text(
-                text = "Kelvin",
+                text = stringResource(R.string.app_name),
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
             )
 
             Text(
-                text = "Your personal weather companion",
+                text = stringResource(R.string.permission_tagline),
                 fontSize = 16.sp,
                 color = Color.White.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
             )
 
             Text(
-                text = "To show the weather at your location, Kelvin needs access to GPS.",
+                text = stringResource(R.string.permission_description),
                 fontSize = 15.sp,
                 color = Color.White.copy(alpha = 0.9f),
                 textAlign = TextAlign.Center,
@@ -93,7 +95,7 @@ fun PermissionScreen(onPermissionGranted: () -> Unit) {
                     .padding(top = 8.dp),
             ) {
                 Text(
-                    text = "Allow Location Access",
+                    text = stringResource(R.string.allow_location),
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     modifier = Modifier.padding(vertical = 6.dp),

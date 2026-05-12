@@ -1,7 +1,9 @@
 package com.topit.kelvin
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -13,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
@@ -20,20 +23,42 @@ import com.topit.kelvin.ui.WeatherViewModel
 import com.topit.kelvin.ui.home.HomeScreen
 import com.topit.kelvin.ui.permission.PermissionScreen
 import com.topit.kelvin.ui.search.CitySearchScreen
+import com.topit.kelvin.ui.settings.LANG_EN
+import com.topit.kelvin.ui.settings.LANG_RU
+import com.topit.kelvin.ui.settings.SettingsScreen
 import com.topit.kelvin.ui.theme.KelvinTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
-private enum class Screen { HOME, CITY_SEARCH }
+private const val PREFS_NAME = "kelvin_settings"
+private const val KEY_LANGUAGE = "language"
+
+private enum class Screen { HOME, CITY_SEARCH, SETTINGS }
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val viewModel: WeatherViewModel by viewModels()
 
+    // ── Locale override: applies stored language before resources are resolved ──
+    override fun attachBaseContext(newBase: Context) {
+        val lang = newBase
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_LANGUAGE, "") ?: ""
+        if (lang.isNotBlank()) {
+            val locale = Locale.forLanguageTag(lang)
+            Locale.setDefault(locale)
+            val config = Configuration(newBase.resources.configuration)
+            config.setLocale(locale)
+            super.attachBaseContext(newBase.createConfigurationContext(config))
+        } else {
+            super.attachBaseContext(newBase)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
@@ -64,6 +89,7 @@ class MainActivity : ComponentActivity() {
                     uiState = uiState,
                     onRefresh = viewModel::refresh,
                     onSearchCity = { screen = Screen.CITY_SEARCH },
+                    onSettings = { screen = Screen.SETTINGS },
                 )
             }
 
@@ -74,6 +100,23 @@ class MainActivity : ComponentActivity() {
                         screen = Screen.HOME
                         viewModel.loadWeather()
                     },
+                )
+            }
+
+            Screen.SETTINGS -> {
+                val prefs = remember {
+                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                }
+                val currentLanguage = remember {
+                    prefs.getString(KEY_LANGUAGE, "") ?: ""
+                }
+                SettingsScreen(
+                    currentLanguage = currentLanguage,
+                    onLanguageSelected = { lang ->
+                        prefs.edit().putString(KEY_LANGUAGE, lang).apply()
+                        recreate()
+                    },
+                    onBack = { screen = Screen.HOME },
                 )
             }
         }

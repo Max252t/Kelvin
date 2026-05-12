@@ -1,6 +1,8 @@
 package com.topit.kelvin.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.topit.kelvin.R
 import com.topit.kelvin.domain.model.WeatherCondition
 
 fun WeatherCondition.emoji(): String = when (this) {
@@ -14,15 +16,16 @@ fun WeatherCondition.emoji(): String = when (this) {
     WeatherCondition.THUNDERSTORM -> "⛈️"
 }
 
-fun WeatherCondition.label(): String = when (this) {
-    WeatherCondition.CLEAR -> "Clear"
-    WeatherCondition.PARTLY_CLOUDY -> "Partly Cloudy"
-    WeatherCondition.CLOUDY -> "Cloudy"
-    WeatherCondition.FOG -> "Foggy"
-    WeatherCondition.DRIZZLE -> "Drizzle"
-    WeatherCondition.RAIN -> "Rain"
-    WeatherCondition.SNOW -> "Snow"
-    WeatherCondition.THUNDERSTORM -> "Thunderstorm"
+@StringRes
+fun WeatherCondition.labelRes(): Int = when (this) {
+    WeatherCondition.CLEAR -> R.string.condition_clear
+    WeatherCondition.PARTLY_CLOUDY -> R.string.condition_partly_cloudy
+    WeatherCondition.CLOUDY -> R.string.condition_cloudy
+    WeatherCondition.FOG -> R.string.condition_fog
+    WeatherCondition.DRIZZLE -> R.string.condition_drizzle
+    WeatherCondition.RAIN -> R.string.condition_rain
+    WeatherCondition.SNOW -> R.string.condition_snow
+    WeatherCondition.THUNDERSTORM -> R.string.condition_thunderstorm
 }
 
 fun WeatherCondition.gradientColors(isDay: Boolean): List<Color> = when (this) {

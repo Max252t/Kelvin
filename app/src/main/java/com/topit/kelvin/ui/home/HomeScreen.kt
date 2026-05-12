@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,10 +42,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.topit.kelvin.R
 import com.topit.kelvin.core.common.AppError
 import com.topit.kelvin.domain.model.DailyForecast
 import com.topit.kelvin.domain.model.LocationInfo
@@ -52,7 +55,7 @@ import com.topit.kelvin.domain.model.WeatherSnapshot
 import com.topit.kelvin.ui.WeatherUiState
 import com.topit.kelvin.ui.emoji
 import com.topit.kelvin.ui.gradientColors
-import com.topit.kelvin.ui.label
+import com.topit.kelvin.ui.labelRes
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,6 +64,7 @@ fun HomeScreen(
     uiState: WeatherUiState,
     onRefresh: () -> Unit,
     onSearchCity: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     when (uiState) {
         is WeatherUiState.Loading -> LoadingContent()
@@ -71,6 +75,7 @@ fun HomeScreen(
             isRefreshing = uiState.isRefreshing,
             onRefresh = onRefresh,
             onSearchCity = onSearchCity,
+            onSettings = onSettings,
         )
     }
 }
@@ -88,7 +93,7 @@ private fun LoadingContent() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp)
-            Text("Fetching weather…", color = Color.White, fontSize = 16.sp)
+            Text(stringResource(R.string.fetching_weather), color = Color.White, fontSize = 16.sp)
         }
     }
 }
@@ -96,13 +101,10 @@ private fun LoadingContent() {
 @Composable
 private fun ErrorContent(error: AppError, onRetry: () -> Unit) {
     val message = when (error) {
-        is AppError.LocationError.PermissionDenied ->
-            "Location permission was denied.\nPlease grant it in system settings."
-        is AppError.LocationError.Unavailable ->
-            "Location unavailable.\nMake sure GPS is enabled."
-        is AppError.NetworkError ->
-            "No internet connection.\nCheck your network and try again."
-        else -> "Something went wrong.\nPlease try again."
+        is AppError.LocationError.PermissionDenied -> stringResource(R.string.error_location_permission)
+        is AppError.LocationError.Unavailable -> stringResource(R.string.error_location_unavailable)
+        is AppError.NetworkError -> stringResource(R.string.error_no_internet)
+        else -> stringResource(R.string.error_unknown)
     }
     Box(
         modifier = Modifier
@@ -133,7 +135,7 @@ private fun ErrorContent(error: AppError, onRetry: () -> Unit) {
                 ),
                 modifier = Modifier.padding(top = 8.dp),
             ) {
-                Text("Try again", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(stringResource(R.string.try_again), fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }
         }
     }
@@ -147,12 +149,12 @@ private fun WeatherContent(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onSearchCity: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val current = snapshot.current
     val gradient = current.condition.gradientColors(current.isDay)
     val pullState = rememberPullToRefreshState()
 
-    // Status bar height for gradient overlay (android/skills edge-to-edge)
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     Box(
@@ -166,15 +168,13 @@ private fun WeatherContent(
             state = pullState,
             modifier = Modifier.fillMaxSize(),
         ) {
-            // android/skills edge-to-edge: contentPadding carries safeDrawing insets on
-            // LazyColumn — never Modifier.padding() on the parent container.
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
             ) {
                 item {
                     Text(
-                        text = location.cityName ?: "Current Location",
+                        text = location.cityName ?: stringResource(R.string.current_location),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color.White,
@@ -201,12 +201,12 @@ private fun WeatherContent(
                             lineHeight = 104.sp,
                         )
                         Text(
-                            text = current.condition.label(),
+                            text = stringResource(current.condition.labelRes()),
                             fontSize = 20.sp,
                             color = Color.White.copy(alpha = 0.9f),
                         )
                         Text(
-                            text = "Feels like ${current.feelsLike.toInt()}°",
+                            text = stringResource(R.string.feels_like, current.feelsLike.toInt()),
                             fontSize = 15.sp,
                             color = Color.White.copy(alpha = 0.7f),
                             modifier = Modifier.padding(top = 4.dp),
@@ -223,13 +223,13 @@ private fun WeatherContent(
                     ) {
                         MetricTile(
                             icon = Icons.Default.Air,
-                            value = "${current.windSpeedMs.toInt()} m/s",
-                            label = "Wind",
+                            value = stringResource(R.string.wind_value, current.windSpeedMs.toInt()),
+                            label = stringResource(R.string.wind),
                         )
                         MetricTile(
                             icon = Icons.Default.WaterDrop,
-                            value = "${current.humidityPct}%",
-                            label = "Humidity",
+                            value = stringResource(R.string.humidity_value, current.humidityPct),
+                            label = stringResource(R.string.humidity),
                         )
                     }
                 }
@@ -240,7 +240,7 @@ private fun WeatherContent(
                         color = Color.White.copy(alpha = 0.25f),
                     )
                     Text(
-                        text = "7-DAY FORECAST",
+                        text = stringResource(R.string.forecast_header),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White.copy(alpha = 0.7f),
@@ -259,8 +259,7 @@ private fun WeatherContent(
             }
         }
 
-        // android/skills edge-to-edge: gradient Spacer overlay over status bar area
-        // ensures text in that region stays legible on gradient backgrounds.
+        // android/skills edge-to-edge: gradient Spacer over status bar
         Spacer(
             modifier = Modifier
                 .fillMaxWidth()
@@ -276,7 +275,22 @@ private fun WeatherContent(
                 ),
         )
 
-        // Search icon button — top-end, respects status bar inset
+        // Settings icon — top-start
+        IconButton(
+            onClick = onSettings,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = statusBarHeight + 4.dp, start = 8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = stringResource(R.string.settings),
+                tint = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.size(24.dp),
+            )
+        }
+
+        // Search icon — top-end
         IconButton(
             onClick = onSearchCity,
             modifier = Modifier
@@ -285,7 +299,7 @@ private fun WeatherContent(
         ) {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Search city",
+                contentDescription = stringResource(R.string.search_city_title),
                 tint = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.size(24.dp),
             )

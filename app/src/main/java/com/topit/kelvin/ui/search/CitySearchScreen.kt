@@ -44,10 +44,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.topit.kelvin.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.topit.kelvin.domain.model.PlaceResult
 import com.topit.kelvin.ui.PlacesUiState
@@ -99,12 +101,12 @@ fun CitySearchScreen(
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.settings),
                         tint = Color.White,
                     )
                 }
                 Text(
-                    text = "Search city",
+                    text = stringResource(R.string.search_city_title),
                     color = Color.White,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Medium,
@@ -120,7 +122,7 @@ fun CitySearchScreen(
                     .padding(horizontal = 16.dp)
                     .focusRequester(focusRequester),
                 placeholder = {
-                    Text("City name…", color = Color.White.copy(alpha = 0.45f))
+                    Text(stringResource(R.string.search_hint), color = Color.White.copy(alpha = 0.45f))
                 },
                 leadingIcon = {
                     Icon(Icons.Default.Search, contentDescription = null, tint = Color.White.copy(alpha = 0.6f))
@@ -128,7 +130,7 @@ fun CitySearchScreen(
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { viewModel.onQueryChange("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear", tint = Color.White.copy(alpha = 0.6f))
+                            Icon(Icons.Default.Clear, contentDescription = null, tint = Color.White.copy(alpha = 0.6f))
                         }
                     }
                 },
@@ -169,11 +171,11 @@ fun CitySearchScreen(
                 }
 
                 PlacesUiState.Empty -> {
-                    CenteredMessage("No cities found\nfor \"$query\"")
+                    CenteredMessage(stringResource(R.string.no_cities_found, query))
                 }
 
                 PlacesUiState.Error -> {
-                    CenteredMessage("Search failed.\nCheck your connection.")
+                    CenteredMessage(stringResource(R.string.search_failed))
                 }
             }
         }
