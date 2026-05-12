@@ -1,8 +1,11 @@
 package com.topit.kelvin.data.location.repository
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.os.Build
+import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -28,8 +31,13 @@ class LocationRepositoryImpl @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : LocationRepository {
 
+    private fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
     override suspend fun getCurrentLocation(): Result<LocationInfo> =
         withContext(dispatchers.io) {
+            if (!hasLocationPermission()) return@withContext Result.failure(AppError.LocationError.PermissionDenied())
             runCatching {
                 val cancellationSource = CancellationTokenSource()
                 val location = fusedClient
