@@ -43,6 +43,7 @@ class WeatherRepositoryImpl @Inject constructor(
     }
 
     override suspend fun refreshForecast(coords: Coordinates): Result<Unit> =
+
         withContext(dispatchers.io) {
             runCatching {
                 val dto = api.getForecast(coords.lat, coords.lon)

@@ -31,4 +31,5 @@ include(
     ":domain",
     ":data:weather",
     ":data:location",
+    ":data:places",
 )
