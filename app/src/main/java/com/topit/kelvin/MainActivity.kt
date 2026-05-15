@@ -7,8 +7,10 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.topit.kelvin.notification.NotificationScheduler
 import com.topit.kelvin.ui.WeatherViewModel
 import com.topit.kelvin.ui.home.HomeScreen
 import com.topit.kelvin.ui.permission.PermissionScreen
@@ -32,6 +35,9 @@ import java.util.Locale
 
 private const val PREFS_NAME = "kelvin_settings"
 private const val KEY_LANGUAGE = "language"
+private const val KEY_NOTIF_ENABLED = "notif_enabled"
+private const val KEY_NOTIF_INTERVAL = "notif_interval_hours"
+private const val DEFAULT_INTERVAL = 3
 
 private enum class Screen { HOME, CITY_SEARCH, SETTINGS }
 
@@ -110,11 +116,63 @@ class MainActivity : ComponentActivity() {
                 val currentLanguage = remember {
                     prefs.getString(KEY_LANGUAGE, "") ?: ""
                 }
+                var notifEnabled by remember {
+                    mutableStateOf(prefs.getBoolean(KEY_NOTIF_ENABLED, false))
+                }
+                var notifInterval by remember {
+                    mutableStateOf(prefs.getInt(KEY_NOTIF_INTERVAL, DEFAULT_INTERVAL))
+                }
+
+                // Permission launcher for POST_NOTIFICATIONS (Android 13+)
+                val notifPermissionLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission()
+                ) { granted ->
+                    if (granted) {
+                        prefs.edit().putBoolean(KEY_NOTIF_ENABLED, true).apply()
+                        notifEnabled = true
+                        NotificationScheduler.schedule(this, notifInterval)
+                    }
+                }
+
                 SettingsScreen(
                     currentLanguage = currentLanguage,
+                    notificationsEnabled = notifEnabled,
+                    notificationIntervalHours = notifInterval,
                     onLanguageSelected = { lang ->
                         prefs.edit().putString(KEY_LANGUAGE, lang).apply()
                         recreate()
+                    },
+                    onNotificationsToggled = { enabled ->
+                        if (enabled) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                val granted = ContextCompat.checkSelfPermission(
+                                    this,
+                                    Manifest.permission.POST_NOTIFICATIONS,
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (granted) {
+                                    prefs.edit().putBoolean(KEY_NOTIF_ENABLED, true).apply()
+                                    notifEnabled = true
+                                    NotificationScheduler.schedule(this, notifInterval)
+                                } else {
+                                    notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                            } else {
+                                prefs.edit().putBoolean(KEY_NOTIF_ENABLED, true).apply()
+                                notifEnabled = true
+                                NotificationScheduler.schedule(this, notifInterval)
+                            }
+                        } else {
+                            prefs.edit().putBoolean(KEY_NOTIF_ENABLED, false).apply()
+                            notifEnabled = false
+                            NotificationScheduler.cancel(this)
+                        }
+                    },
+                    onNotificationIntervalSelected = { hours ->
+                        prefs.edit().putInt(KEY_NOTIF_INTERVAL, hours).apply()
+                        notifInterval = hours
+                        if (notifEnabled) {
+                            NotificationScheduler.schedule(this, hours)
+                        }
                     },
                     onBack = { screen = Screen.HOME },
                 )
